@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSVP | Karl & April Wedding</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1E3250;
+      --dusty-blue: #7B98BD;
+      --blush: #E4B7BC;
+      --blush-soft: #F9ECEE;
+      --champagne: #F3E7D7;
+      --text-muted: #6C7582;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: 'Montserrat', sans-serif;
+      background: transparent;
+      color: var(--navy);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .invite-rsvp-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, rgba(255, 252, 253, 0.92) 0%, rgba(251, 241, 243, 0.94) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(228, 183, 188, 0.75);
+      border-radius: 20px;
+      padding: 36px 26px 32px;
+      box-shadow: 0 12px 32px rgba(30, 50, 80, 0.06);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .invite-rsvp-box::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(123, 152, 189, 0.25);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .floral-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .floral-divider span {
+      height: 1px;
+      width: 48px;
+      background: linear-gradient(90deg, transparent, var(--dusty-blue), transparent);
+    }
+
+    .rsvp-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 5px;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .rsvp-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: var(--dusty-blue);
+      margin: -2px 0 10px;
+      font-weight: 400;
+    }
+
+    .rsvp-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin: 0 auto 22px;
+      max-width: 390px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+    }
+
+    .pill-input {
+      width: 100%;
+      padding: 13px 20px;
+      border: 1px solid rgba(30, 50, 80, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      color: var(--navy);
+      text-align: center;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .pill-input::placeholder {
+      color: #949BA6;
+      font-size: 12.5px;
+    }
+
+    .pill-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(123, 152, 189, 0.16);
+      background: #ffffff;
+    }
+
+    .suggestions {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 183, 188, 0.7);
+      border-radius: 14px;
+      max-height: 210px;
+      overflow-y: auto;
+      text-align: left;
+      box-shadow: 0 10px 25px rgba(30, 50, 80, 0.08);
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 11px 16px;
+      border-bottom: 1px solid #F6EEF0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      transition: background 0.15s;
+    }
+
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: var(--blush-soft); }
+
+    .hh-tag {
+      font-size: 10.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--champagne);
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    .household-box {
+      position: relative;
+      z-index: 2;
+      display: none;
+      margin-top: 20px;
+      padding: 20px 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(123, 152, 189, 0.35);
+      border-radius: 16px;
+      text-align: left;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hh-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(228, 183, 188, 0.5);
+      gap: 8px;
+    }
+
+    .hh-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .seat-pill {
+      font-size: 10.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--navy);
+      color: var(--navy);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .member-card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      background: #FDF9FA;
+      border: 1px solid rgba(228, 183, 188, 0.45);
+    }
+
+    .m-details strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .m-details small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .choice-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-choice {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 50, 80, 0.3);
+      background: #ffffff;
+      color: var(--navy);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-choice.yes-active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .pill-choice.no-active {
+      background: var(--blush);
+      border-color: var(--blush);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .email-wrap {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .email-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .btn-invite-pill {
+      display: inline-block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--navy);
+      background: var(--navy);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-invite-pill:hover {
+      background: transparent;
+      color: var(--navy);
+    }
+
+    .btn-invite-pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .feedback-banner {
+      position: relative;
+      z-index: 2;
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .feedback-ok {
+      background: #EDF7F1;
+      border: 1px solid #B7DFC7;
+      color: #1E5638;
+    }
+    .feedback-err {
+      background: #FDF0F1;
+      border: 1px solid #EABEC3;
+      color: #8E2833;
+    }
+
+    .motif-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      opacity: 0.85;
+    }
+    .motif-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="invite-rsvp-box">
+    <div class="floral-divider">
+      <span></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7B98BD" stroke-width="1.3">
+        <circle cx="9.5" cy="13.5" r="5.5"/>
+        <circle cx="14.5" cy="13.5" r="5.5" stroke="#E4B7BC"/>
+        <path d="M12 4.5l1.2 1.8L12 8l-1.2-1.7L12 4.5z" fill="#E4B7BC" stroke="none"/>
+      </svg>
+      <span></span>
+    </div>
+
+    <h2 class="rsvp-heading">RSVP</h2>
+    <div class="rsvp-script">kindly respond</div>
+    <p class="rsvp-note">
+      Please confirm your attendance on or before <strong>December 20, 2026</strong>.<br>
+      Search your name below to view your reserved seats and household.
+    </p>
+
+    <div class="search-wrapper">
+      <input type="text" id="searchInput" class="pill-input" placeholder="Search your full name..." autocomplete="off" />
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <div class="household-box" id="householdPanel">
+      <div class="hh-top">
+        <h3 class="hh-name" id="hhName">Household</h3>
+        <span class="seat-pill" id="hhTotalSeats">0 Seats Reserved</span>
+      </div>
+
+      <div id="membersContainer"></div>
+
+      <div class="email-wrap">
+        <label class="email-label" for="guestEmail">Email Address for E-Invitation & Confirmation</label>
+        <input type="email" id="guestEmail" class="pill-input" placeholder="yourname@email.com" required />
+      </div>
+
+      <button type="button" class="btn-invite-pill" id="submitBtn" onclick="submitRSVP()">Confirm Response</button>
+    </div>
+
+    <div class="feedback-banner" id="statusMsg"></div>
+
+    <div class="motif-dots" title="Wedding Motif: Navy, Dusty Blue, Blush, Champagne">
+      <i style="background:#1E3250;"></i>
+      <i style="background:#7B98BD;"></i>
+      <i style="background:#E4B7BC;"></i>
+      <i style="background:#F3E7D7; border:1px solid #d8c8b4;"></i>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzEGEYg_5C5S2ThyZqgvFlbHcbl4q7s4ksIw30XckLYdHzksQAlDgqX6Jolh6c0WzQ3sA/exec';
+    let allGuests = [];
+    let selectedHouseholdMembers = [];
+    let currentHousehold = '';
+
+    async function loadGuests() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data.success) allGuests = data.guests;
+      } catch (e) {
+        console.error('Error loading guest list:', e);
+      }
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      suggestionsBox.innerHTML = '';
+      if (q.length < 2) {
+        suggestionsBox.style.display = 'none';
+        return;
+      }
+
+      const matches = allGuests.filter(g => g.fullName.toLowerCase().includes(q));
+      if (matches.length === 0) {
+        suggestionsBox.innerHTML = '<div class="suggestion-item" style="color:#888; justify-content:center;">No matching name found. Please check spelling.</div>';
+        suggestionsBox.style.display = 'block';
+        return;
+      }
+
+      matches.forEach(guest => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `<span><strong>${guest.fullName}</strong></span><span class="hh-tag">${guest.household}</span>`;
+        div.onclick = () => selectGuest(guest);
+        suggestionsBox.appendChild(div);
+      });
+      suggestionsBox.style.display = 'block';
+    });
+
+    function selectGuest(guest) {
+      suggestionsBox.style.display = 'none';
+      searchInput.value = guest.fullName;
+      currentHousehold = guest.household;
+
+      selectedHouseholdMembers = allGuests
+        .filter(g => g.household.toLowerCase() === guest.household.toLowerCase())
+        .map(g => ({ ...g, status: g.status === 'Declined' ? 'Declined' : 'Attending' }));
+
+      const totalSeats = selectedHouseholdMembers.reduce((sum, m) => sum + m.seats, 0);
+      document.getElementById('hhName').textContent = currentHousehold;
+      document.getElementById('hhTotalSeats').textContent = `${totalSeats} Seat${totalSeats > 1 ? 's' : ''} Reserved`;
+
+      const existingEmail = selectedHouseholdMembers.find(m => m.email)?.email || '';
+      document.getElementById('guestEmail').value = existingEmail;
+
+      renderMembers();
+      document.getElementById('householdPanel').style.display = 'block';
+      document.getElementById('statusMsg').style.display = 'none';
+    }
+
+    function renderMembers() {
+      const container = document.getElementById('membersContainer');
+      container.innerHTML = '';
+      selectedHouseholdMembers.forEach((m, index) => {
+        const row = document.createElement('div');
+        row.className = 'member-card';
+        row.innerHTML = `
+          <div class="m-details">
+            <strong>${m.fullName}</strong>
+            <small>${m.seats} reserved seat${m.seats > 1 ? 's' : ''}</small>
+          </div>
+          <div class="choice-pills">
+            <button type="button" class="pill-choice ${m.status === 'Attending' ? 'yes-active' : ''}" onclick="setStatus(${index}, 'Attending')">Joyfully Accepts</button>
+            <button type="button" class="pill-choice ${m.status === 'Declined' ? 'no-active' : ''}" onclick="setStatus(${index}, 'Declined')">Regretfully Declines</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function setStatus(index, status) {
+      selectedHouseholdMembers[index].status = status;
+      renderMembers();
+    }
+
+    async function submitRSVP() {
+      const email = document.getElementById('guestEmail').value.trim();
+      const statusMsg = document.getElementById('statusMsg');
+      const btn = document.getElementById('submitBtn');
+
+      if (!email || !email.includes('@')) {
+        statusMsg.className = 'feedback-banner feedback-err';
+        statusMsg.textContent = 'Please enter a valid email address so we can send your e-invitation.';
+        statusMsg.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending Confirmation...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submitRSVP',
+            household: currentHousehold,
+            email: email,
+            updates: selectedHouseholdMembers.map(m => ({
+              row: m.row,
+              fullName: m.fullName,
+              seats: m.seats,
+              status: m.status
+            }))
+          })
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          statusMsg.className = 'feedback-banner feedback-ok';
+          statusMsg.innerHTML = `Thank you! Your RSVP is confirmed and your e-invitation has been sent to <strong>${email}</strong>.`;
+          statusMsg.style.display = 'block';
+          await loadGuests();
+        } else {
+          throw new Error(result.error || 'Failed to save');
+        }
+      } catch (e) {
+        statusMsg.className = 'feedback-banner feedback-err';
+        statusMsg.textContent = 'Unable to submit right now. Please try again.';
+        statusMsg.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Response';
+      }
+    }
+
+    loadGuests();
+  </script>
+</body>
+</html>
