@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Command Hub | Karl & April (01.11.2027)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1D3557;
+      --dusty-blue: #7B9AC0;
+      --blush: #E5B8BD;
+      --champagne: #F3E8D8;
+      --bg: #F8FAFC;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--navy); }
+    header {
+      background: var(--navy);
+      color: var(--champagne);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-family: 'Cormorant Garamond', serif; margin: 0; font-size: 26px; }
+    header p { margin: 2px 0 0; font-size: 12px; color: var(--blush); }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+    /* PIN Gate */
+    #pinGate {
+      max-width: 380px; margin: 80px auto; background: #fff; padding: 30px;
+      border-radius: 14px; border: 1px solid var(--blush); text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    #pinGate input {
+      width: 100%; padding: 12px; margin: 14px 0; border: 1.5px solid #cbd5e1;
+      border-radius: 8px; text-align: center; font-size: 18px; letter-spacing: 6px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #fff; padding: 18px; border-radius: 12px;
+      border-left: 5px solid var(--navy); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .stat-card.attending { border-left-color: #16a34a; }
+    .stat-card.declined { border-left-color: #dc2626; }
+    .stat-card.pending { border-left-color: #d97706; }
+    .stat-label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    .stat-value { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+    .stat-sub { font-size: 12px; color: #475569; }
+
+    /* Progress Bar */
+    .progress-wrap { background: #e2e8f0; height: 14px; border-radius: 99px; overflow: hidden; display: flex; margin-bottom: 24px; }
+    .prog-yes { background: #16a34a; height: 100%; transition: width 0.4s; }
+    .prog-no { background: #dc2626; height: 100%; transition: width 0.4s; }
+    .prog-pend { background: #f59e0b; height: 100%; transition: width 0.4s; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; align-items: start; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .card h2 { font-family: 'Cormorant Garamond', serif; margin-top: 0; font-size: 22px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-family: 'Montserrat', sans-serif; font-size: 13px;
+    }
+    .member-entry { display: grid; grid-template-columns: 1fr 80px 34px; gap: 6px; margin-bottom: 8px; }
+    .btn {
+      padding: 10px 14px; border: none; border-radius: 8px; font-family: 'Montserrat', sans-serif;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--navy); color: #fff; width: 100%; margin-top: 12px; }
+    .btn-secondary { background: var(--champagne); color: var(--navy); margin-top: 6px; }
+    .btn-danger { background: #fee2e2; color: #dc2626; padding: 6px 10px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
+    th { font-size: 11px; text-transform: uppercase; color: #64748b; }
+    .pill { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .pill-Attending { background: #dcfce7; color: #166534; }
+    .pill-Declined { background: #fee2e2; color: #991b1b; }
+    .pill-Pending { background: #fef3c7; color: #92400e; }
+
+    .event-box { margin-top: 18px; background: #FDF7F8; border: 1px solid var(--blush); padding: 14px; border-radius: 10px; font-size: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN GATE -->
+  <div id="pinGate">
+    <h2 style="font-family:'Cormorant Garamond',serif; margin:0;">Karl & April Command Hub</h2>
+    <p style="font-size:12px; color:#64748b;">Enter Organizer / MC Access PIN</p>
+    <input type="password" id="pinInput" placeholder="••••••" maxlength="6" />
+    <button class="btn btn-primary" onclick="checkPin()">Unlock Dashboard</button>
+  </div>
+
+  <!-- MAIN HUB -->
+  <div id="mainApp" style="display:none;">
+    <header>
+      <div>
+        <h1>Karl & April — Wedding & RSVP Hub</h1>
+        <p>Monday, January 11, 2027 • Ceremony 2:00 PM | Reception 5:00 PM</p>
+      </div>
+      <button class="btn btn-secondary" onclick="loadData()">↻ Refresh Live Data</button>
+    </header>
+
+    <div class="container">
+      <!-- KPI CARDS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Reserved Seats</div>
+          <div class="stat-value" id="statTotalSeats">0</div>
+          <div class="stat-sub" id="statTotalGuests">0 invited guests</div>
+        </div>
+        <div class="stat-card attending">
+          <div class="stat-label">Confirmed Attending</div>
+          <div class="stat-value" id="statAttendingSeats">0</div>
+          <div class="stat-sub" id="statAttendingPct">0% of total seats</div>
+        </div>
+        <div class="stat-card declined">
+          <div class="stat-label">Unable to Attend</div>
+          <div class="stat-value" id="statDeclinedSeats">0</div>
+          <div class="stat-sub" id="statDeclinedPct">0% of total seats</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-label">Awaiting Response</div>
+          <div class="stat-value" id="statPendingSeats">0</div>
+          <div class="stat-sub" id="statPendingPct">0% pending</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="prog-yes" id="barYes" style="width:0%"></div>
+        <div class="prog-no" id="barNo" style="width:0%"></div>
+        <div class="prog-pend" id="barPend" style="width:0%"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- ADD HOUSEHOLD FORM -->
+        <div>
+          <div class="card">
+            <h2>Add Guest / Household</h2>
+            <label>Household / Family Group Name</label>
+            <input type="text" id="hhInput" placeholder="e.g., Buan Family or Dela Cruz Household" />
+
+            <label>Members in Same Household & Reserved Seats</label>
+            <div id="memberInputs">
+              <div class="member-entry">
+                <input type="text" class="m-name" placeholder="Guest Full Name" />
+                <input type="number" class="m-seats" value="1" min="1" title="Reserved Seats" />
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">×</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="addMemberField()">+ Add Family Member</button>
+            <button type="button" class="btn btn-primary" id="saveHhBtn" onclick="saveHousehold()">Save Household to List</button>
+          </div>
+
+          <div class="event-box">
+            <strong>Quick Event & MC Reference</strong><br>
+            • <strong>Ceremony:</strong> 2:00 PM — Kingdom Hall of Jehovah's Witnesses, Balite St, Lagao, GenSan<br>
+            • <strong>Reception:</strong> 5:00 PM — Grand Palmera Hotel, San Vicente, Baluan, GenSan<br>
+            • <strong>RSVP Cutoff:</strong> December 20, 2026<br>
+            • <strong>Motif:</strong> Navy, Dusty Blue, Blush, Champagne (No White)
+          </div>
+        </div>
+
+        <!-- MASTERLIST TABLE -->
+        <div class="card">
+          <h2>Guest & Household Masterlist</h2>
+          <div class="toolbar">
+            <input type="text" id="filterSearch" placeholder="Search name or household..." oninput="renderTable()" />
+            <select id="filterStatus" onchange="renderTable()">
+              <option value="ALL">All Status</option>
+              <option value="Attending">Attending</option>
+              <option value="Declined">Declined</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guest Name</th>
+                  <th>Household</th>
+                  <th>Seats</th>
+                  <th>Status</th>
+                  <th>Email</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="guestTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+    const ADMIN_PIN = '011127'; // Wedding date PIN (Jan 11, 2027)
+    let guests = [];
+
+    function checkPin() {
+      if (document.getElementById('pinInput').value === ADMIN_PIN) {
+        document.getElementById('pinGate').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        loadData();
+      } else {
+        alert('Incorrect PIN');
+      }
+    }
+
+    function addMemberField() {
+      const div = document.createElement('div');
+      div.className = 'member-entry';
+      div.innerHTML = `
+        <input type="text" class="m-name" placeholder="Guest Full Name" />
+        <input type="number" class="m-seats" value="1" min="1" />
+        <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">×</button>
+      `;
+      document.getElementById('memberInputs').appendChild(div);
+    }
+
+    async function loadData() {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      if (data.success) {
+        guests = data.guests;
+        updateStats();
+        renderTable();
+      }
+    }
+
+    function updateStats() {
+      const totalSeats = guests.reduce((s, g) => s + g.seats, 0);
+      const attSeats = guests.filter(g => g.status === 'Attending').reduce((s, g) => s + g.seats, 0);
+      const decSeats = guests.filter(g => g.status === 'Declined').reduce((s, g) => s + g.seats, 0);
+      const penSeats = guests.filter(g => g.status === 'Pending').reduce((s, g) => s + g.seats, 0);
+
+      const pct = (val) => totalSeats ? ((val / totalSeats) * 100).toFixed(1) : 0;
+
+      document.getElementById('statTotalSeats').textContent = totalSeats;
+      document.getElementById('statTotalGuests').textContent = `${guests.length} individual guests`;
+      document.getElementById('statAttendingSeats').textContent = attSeats;
+      document.getElementById('statAttendingPct').textContent = `${pct(attSeats)}% confirmed`;
+      document.getElementById('statDeclinedSeats').textContent = decSeats;
+      document.getElementById('statDeclinedPct').textContent = `${pct(decSeats)}% declined`;
+      document.getElementById('statPendingSeats').textContent = penSeats;
+      document.getElementById('statPendingPct').textContent = `${pct(penSeats)}% awaiting`;
+
+      document.getElementById('barYes').style.width = `${pct(attSeats)}%`;
+      document.getElementById('barNo').style.width = `${pct(decSeats)}%`;
+      document.getElementById('barPend').style.width = `${pct(penSeats)}%`;
+    }
+
+    function renderTable() {
+      const q = document.getElementById('filterSearch').value.toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const tbody = document.getElementById('guestTableBody');
+      tbody.innerHTML = '';
+
+      guests
+        .filter(g => {
+          const matchText = g.fullName.toLowerCase().includes(q) || g.household.toLowerCase().includes(q);
+          const matchStatus = statusFilter === 'ALL' || g.status === statusFilter;
+          return matchText && matchStatus;
+        })
+        .forEach(g => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${g.fullName}</strong></td>
+            <td>${g.household}</td>
+            <td>${g.seats}</td>
+            <td><span class="pill pill-${g.status}">${g.status}</span></td>
+            <td style="font-size:11px; color:#64748b;">${g.email || '—'}</td>
+            <td><button class="btn btn-danger" onclick="deleteGuest(${g.row})">Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    async function saveHousehold() {
+      const household = document.getElementById('hhInput').value.trim();
+      const names = document.querySelectorAll('.m-name');
+      const seats = document.querySelectorAll('.m-seats');
+      const members = [];
+
+      names.forEach((n, i) => {
+        if (n.value.trim()) {
+          members.push({ fullName: n.value.trim(), seats: Number(seats[i].value) || 1 });
+        }
+      });
+
+      if (!household || members.length === 0) {
+        alert('Please enter a Household name and at least one guest.');
+        return;
+      }
+
+      const btn = document.getElementById('saveHhBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'addHousehold', household, members })
+      });
+
+      document.getElementById('hhInput').value = '';
+      document.getElementById('memberInputs').innerHTML = `
+        <div class="member-entry">
+          <input type="text" class="m-name" placeholder="Guest Full Name" />
+          <input type="number" class="m-seats" value="1" min="1" />
+          <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">×</button>
+        </div>`;
+      btn.disabled = false;
+      btn.textContent = 'Save Household to List';
+      setTimeout(loadData, 1000);
+    }
+
+    async function deleteGuest(row) {
+      if (!confirm('Remove this guest from the list?')) return;
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'deleteGuest', row })
+      });
+      setTimeout(loadData, 1000);
+    }
+  </script>
+</body>
+</html>
