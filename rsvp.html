@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSVP | Karl & April Wedding</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1E3250; --dusty-blue: #7B98BD; --blush: #E4B7BC;
+      --blush-soft: #F9ECEE; --champagne: #F3E7D7; --text-muted: #6C7582;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: 'Montserrat', sans-serif; background: transparent; color: var(--navy); display: flex; justify-content: center; }
+    .invite-rsvp-box {
+      position: relative; width: 100%; max-width: 520px;
+      background: linear-gradient(180deg, rgba(255, 252, 253, 0.94) 0%, rgba(251, 241, 243, 0.96) 100%);
+      border: 1px solid rgba(228, 183, 188, 0.75); border-radius: 20px;
+      padding: 36px 26px 32px; box-shadow: 0 12px 32px rgba(30, 50, 80, 0.06); text-align: center;
+    }
+    .invite-rsvp-box::before {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px solid rgba(123, 152, 189, 0.25); border-radius: 14px; pointer-events: none;
+    }
+    .floral-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px; }
+    .floral-divider span { height: 1px; width: 48px; background: linear-gradient(90deg, transparent, var(--dusty-blue), transparent); }
+    .rsvp-heading { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 500; letter-spacing: 5px; margin: 0; color: var(--navy); }
+    .rsvp-script { font-family: 'Great Vibes', cursive; font-size: 28px; color: var(--dusty-blue); margin: -2px 0 10px; font-weight: 400; }
+    .rsvp-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.65; margin: 0 auto 22px; max-width: 390px; }
+    .search-wrapper { position: relative; z-index: 5; margin-bottom: 10px; }
+    .pill-input {
+      width: 100%; padding: 13px 20px; border: 1px solid rgba(30, 50, 80, 0.28); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95); font-family: 'Montserrat', sans-serif; font-size: 13px;
+      color: var(--navy); text-align: center; outline: none; transition: all 0.25s ease;
+    }
+    .pill-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(123, 152, 189, 0.16); }
+    .suggestions {
+      margin-top: 8px; background: #ffffff; border: 1px solid rgba(228, 183, 188, 0.7); border-radius: 14px;
+      max-height: 220px; overflow-y: auto; text-align: left; box-shadow: 0 10px 25px rgba(30, 50, 80, 0.08); display: none;
+    }
+    .suggestion-item { padding: 11px 16px; border-bottom: 1px solid #F6EEF0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+    .suggestion-item:hover { background: var(--blush-soft); }
+    .hh-tag { font-size: 10.5px; padding: 3px 10px; border-radius: 999px; background: var(--champagne); color: var(--navy); font-weight: 500; white-space: nowrap; }
+    .household-box {
+      position: relative; z-index: 2; display: none; margin-top: 20px; padding: 20px 18px;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(123, 152, 189, 0.35); border-radius: 16px; text-align: left;
+    }
+    .hh-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(228, 183, 188, 0.5); gap: 8px; }
+    .hh-name { font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 600; color: var(--navy); margin: 0; }
+    .seat-pill { font-size: 10.5px; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--navy); color: var(--navy); font-weight: 600; }
+    .member-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 14px; margin-bottom: 9px; border-radius: 12px; background: #FDF9FA; border: 1px solid rgba(228, 183, 188, 0.45); }
+    .m-details strong { display: block; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+    .m-details small { font-size: 11px; color: var(--text-muted); }
+    .choice-pills { display: flex; gap: 6px; }
+    .pill-choice { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(30, 50, 80, 0.3); background: #ffffff; color: var(--navy); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .pill-choice.yes-active { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+    .pill-choice.no-active { background: var(--blush); border-color: var(--blush); color: var(--navy); font-weight: 600; }
+    .email-wrap { margin-top: 16px; text-align: center; }
+    .email-label { display: block; font-size: 11px; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
+    .email-label strong { color: var(--navy); }
+    .btn-invite-pill {
+      display: inline-block; width: 100%; margin-top: 16px; padding: 12px 24px; border-radius: 999px;
+      border: 1px solid var(--navy); background: var(--navy); color: #ffffff; font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px; font-weight: 500; letter-spacing: 2.2px; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-invite-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+    .feedback-banner { position: relative; z-index: 2; display: none; margin-top: 16px; padding: 12px 16px; border-radius: 12px; font-size: 12px; line-height: 1.5; }
+    .feedback-ok { background: #EDF7F1; border: 1px solid #B7DFC7; color: #1E5638; }
+    .feedback-err { background: #FDF0F1; border: 1px solid #EABEC3; color: #8E2833; }
+
+    .btn-reopen-qr {
+      display: inline-block; margin-top: 10px; padding: 8px 16px; border-radius: 999px;
+      border: 1px solid var(--navy); background: var(--navy); color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
+    }
+
+    .hashtag-note { margin-top: 16px; font-size: 11.5px; font-weight: 600; color: var(--navy); letter-spacing: 0.4px; }
+    .motif-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .motif-dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Pop-up Modal Base */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(30, 50, 80, 0.55);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 99; overflow-y: auto;
+    }
+    .modal-card {
+      background: #FFFFFF; border: 1px solid var(--blush); border-radius: 18px;
+      max-width: 400px; width: 100%; padding: 26px 22px; text-align: center;
+      box-shadow: 0 18px 40px rgba(30, 50, 80, 0.22);
+      animation: popScale 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin: 0 0 8px; color: var(--navy); }
+    .modal-card p { font-size: 12.5px; color: #555; line-height: 1.6; margin: 0 0 18px; }
+    .btn-highlight {
+      width: 100%; padding: 12px 18px; border-radius: 999px; border: none;
+      background: var(--navy); color: #FFFFFF; font-family: 'Montserrat', sans-serif;
+      font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(30, 50, 80, 0.25);
+    }
+    .btn-subtle-link {
+      display: inline-block; margin-top: 14px; background: none; border: none;
+      color: var(--text-muted); font-family: 'Montserrat', sans-serif;
+      font-size: 11px; text-decoration: underline; cursor: pointer;
+    }
+    .btn-subtle-link:hover { color: var(--navy); }
+
+    /* QR Pass Pop-Up Modal */
+    .qr-modal-card {
+      position: relative;
+      background: linear-gradient(180deg, #1E3250 0%, #263F64 100%);
+      border: 1.5px solid var(--blush);
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 26px 20px 22px;
+      color: #F3E7D7;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(15, 25, 42, 0.45);
+      animation: popScale 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .qr-modal-close-x {
+      position: absolute; top: 14px; right: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid rgba(243, 231, 215, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF; font-size: 16px; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .qr-modal-close-x:hover { background: rgba(255, 255, 255, 0.22); }
+    .qr-showcase-eyebrow {
+      margin: 0; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--blush); font-weight: 600;
+    }
+    .qr-showcase-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 600; color: #FFFFFF; margin: 4px 0 6px;
+    }
+    .qr-showcase-desc {
+      font-size: 11.5px; color: #F3E7D7; line-height: 1.55; margin: 0 auto 14px; max-width: 360px;
+    }
+    .inapp-warning {
+      display: none;
+      background: rgba(228, 183, 188, 0.2);
+      border: 1px solid rgba(228, 183, 188, 0.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 auto 14px;
+      max-width: 340px;
+      font-size: 11px;
+      color: #FFFFFF;
+      line-height: 1.45;
+    }
+    .qr-pass-card {
+      background: #FFFFFF; color: var(--navy); border: 1px solid var(--blush);
+      border-radius: 16px; padding: 16px 14px; margin: 0 auto 12px; max-width: 290px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+    .qr-pass-img {
+      width: 175px; height: 175px; display: block; margin: 0 auto 10px;
+      border-radius: 8px; border: 1px solid #F1DCE0; padding: 4px; background: #FFF;
+    }
+    .qr-pass-name { font-size: 15px; font-weight: 700; color: var(--navy); margin: 0; }
+    .qr-pass-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .qr-pass-id { font-size: 10px; color: #94A3B8; font-family: monospace; margin-top: 4px; }
+    .btn-download-qr {
+      margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 999px;
+      border: 1px solid var(--navy); background: var(--blush-soft); color: var(--navy);
+      font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-download-qr:hover { background: var(--navy); color: #FFFFFF; }
+    .btn-download-qr:disabled { opacity: 0.6; cursor: wait; }
+    .btn-qr-done {
+      margin-top: 14px; width: 100%; max-width: 290px; padding: 11px 18px;
+      border-radius: 999px; border: 1px solid rgba(243, 231, 215, 0.45);
+      background: transparent; color: #F3E7D7;
+      font-family: 'Montserrat', sans-serif; font-size: 11.5px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-qr-done:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+
+    /* Full Branded Card Image Fallback Modal (for iOS Messenger Long-Press Save) */
+    .save-img-modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; text-align: center; color: #FFFFFF;
+    }
+    .save-img-tip {
+      background: #1E3250; border: 1px solid var(--blush); border-radius: 14px;
+      padding: 12px 16px; max-width: 340px; margin-bottom: 12px; font-size: 12px; line-height: 1.5;
+    }
+    .save-img-preview {
+      max-width: 300px; width: 100%; max-height: 64vh; object-fit: contain;
+      border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      -webkit-touch-callout: default;
+    }
+
+    /* Built-in Confetti Canvas */
+    #confettiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 150;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="invite-rsvp-box">
+    <div class="floral-divider">
+      <span></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7B98BD" stroke-width="1.3">
+        <circle cx="9.5" cy="13.5" r="5.5"/>
+        <circle cx="14.5" cy="13.5" r="5.5" stroke="#E4B7BC"/>
+        <path d="M12 4.5l1.2 1.8L12 8l-1.2-1.7L12 4.5z" fill="#E4B7BC" stroke="none"/>
+      </svg>
+      <span></span>
+    </div>
+
+    <h2 class="rsvp-heading">RSVP</h2>
+    <div class="rsvp-script">kindly respond</div>
+    <p class="rsvp-note">
+      Please confirm your attendance on or before <strong>December 20, 2026</strong>.<br>
+      Search your name below to view your reserved seats and household.
+    </p>
+
+    <div class="search-wrapper">
+      <input type="text" id="searchInput" class="pill-input" placeholder="Loading guest list..." autocomplete="off" />
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <div class="household-box" id="householdPanel">
+      <div class="hh-top">
+        <h3 class="hh-name" id="hhName">Household</h3>
+        <span class="seat-pill" id="hhTotalSeats">0 Seats Reserved</span>
+      </div>
+
+      <div id="membersContainer"></div>
+
+      <div class="email-wrap">
+        <label class="email-label" for="guestEmail">
+          Email Address <strong>(Optional, but Highly Recommended)</strong><br>
+          Receive a copy of your E-Invitation &amp; <strong>Reception QR Entry Pass</strong>
+        </label>
+        <input type="email" id="guestEmail" class="pill-input" placeholder="yourname@email.com" />
+      </div>
+
+      <button type="button" class="btn-invite-pill" id="submitBtn" onclick="handleNextClick()">Confirm Response</button>
+    </div>
+
+    <div class="feedback-banner" id="statusMsg"></div>
+
+    <div class="hashtag-note">#KarlFoundHisForeverInApril</div>
+    <div class="motif-dots">
+      <i style="background:#1E3250;"></i>
+      <i style="background:#E4B7BC;"></i>
+    </div>
+  </div>
+
+  <!-- POP-UP 1: NO EMAIL WARNING -->
+  <div class="modal-overlay" id="noEmailModal">
+    <div class="modal-card">
+      <h3>No Email Address Entered</h3>
+      <p>
+        We highly recommend entering your email address so we can also send a copy of your <strong>E-Invitation</strong> and <strong>Reception QR Pass</strong> to your inbox.
+      </p>
+      <button type="button" class="btn-highlight" onclick="focusEmailInput()">Put Email Address</button>
+      <br>
+      <button type="button" class="btn-subtle-link" onclick="openUsherNoticeModal()">I don't have an email address</button>
+    </div>
+  </div>
+
+  <!-- POP-UP 2: USHER ASSISTANCE NOTICE -->
+  <div class="modal-overlay" id="usherNoticeModal">
+    <div class="modal-card">
+      <h3>That's Completely Fine!</h3>
+      <p>
+        Your personal QR Pass will pop up right after submitting so you can download or screenshot it, and our friendly <strong>Ushers &amp; Usherettes</strong> at Grand Palmera Hotel will gladly assist you with your assigned table!
+      </p>
+      <button type="button" class="btn-highlight" onclick="proceedWithoutEmail()">Proceed &amp; Submit RSVP</button>
+      <br>
+      <button type="button" class="btn-subtle-link" onclick="focusEmailInput()">Actually, let me add an email</button>
+    </div>
+  </div>
+
+  <!-- POP-UP 3: PERSONAL QR CODE ENTRY PASS MODAL -->
+  <div class="modal-overlay" id="qrSuccessModal">
+    <div class="qr-modal-card">
+      <button type="button" class="qr-modal-close-x" onclick="closeQrModal()" aria-label="Close">×</button>
+      <p class="qr-showcase-eyebrow">RSVP Confirmed • Reception Entry Pass</p>
+      <h3 class="qr-showcase-title">Your Personal QR Code</h3>
+      <p class="qr-showcase-desc">
+        Please <strong>download or take a screenshot</strong> of your QR Pass below and present it at <strong>Grand Palmera Hotel</strong> for your table assignment.
+      </p>
+      <div class="inapp-warning" id="inAppNotice">
+        Using Messenger/In-App Browser? Tapping <strong>Download QR Pass</strong> will open your phone's browser to auto-save your pass!
+      </div>
+      <div id="qrCardsContainer"></div>
+      <button type="button" class="btn-qr-done" onclick="closeQrModal()">Done</button>
+    </div>
+  </div>
+
+  <!-- POP-UP 4: iOS / IN-APP LONG-PRESS SAVE FALLBACK -->
+  <div class="save-img-modal" id="saveImgModal">
+    <div class="save-img-tip">
+      <strong>Press and hold (Long-Press)</strong> the pass below and tap <strong>"Save to Photos"</strong> (or tap <strong>•••</strong> at the top-right > <strong>Open in Safari/Browser</strong> to auto-download).
+    </div>
+    <img id="saveImgPreview" class="save-img-preview" src="" alt="Branded QR Pass" />
+    <button type="button" class="btn-qr-done" style="margin-top:14px;" onclick="document.getElementById('saveImgModal').style.display='none'">Close</button>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzVeHScxGbyFnrPLpdDy6A-s_Wu0JmO8uQx8tZq3JMExwEbxZpAgghTxkRfAOUIQI5C3Q/exec';
+    const PUBLIC_RSVP_URL = 'https://chrwnruiz.github.io/aandkwedding/rsvp.html';
+    let allGuests = [];
+    let isLoadingGuests = true;
+    let loadErrorMsg = '';
+    let selectedHouseholdMembers = [];
+    let currentHousehold = '';
+    let latestAttendingMembers = [];
+
+    function isRestrictedBrowser() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+      const isSocialInApp = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line|TikTok|BytedanceWebview|wv/i.test(ua);
+      const isInIframe = window.self !== window.top;
+      return isSocialInApp || isInIframe;
+    }
+
+    function isAndroid() {
+      return /Android/i.test(navigator.userAgent || '');
+    }
+
+    async function callApi(payloadObj) {
+      const url = `${SCRIPT_URL}?payload=${encodeURIComponent(JSON.stringify(payloadObj))}&t=${Date.now()}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      const text = await res.text();
+      return JSON.parse(text);
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    async function loadGuests() {
+      isLoadingGuests = true;
+      loadErrorMsg = '';
+      searchInput.placeholder = 'Loading guest list...';
+
+      try {
+        const data = await callApi({ action: 'getGuests' });
+        if (data && data.success) {
+          allGuests = Array.isArray(data.guests) ? data.guests : [];
+          searchInput.placeholder = 'Search your full name...';
+        } else {
+          throw new Error((data && data.error) || 'Failed to load list');
+        }
+      } catch (e) {
+        console.error('Error loading guest list:', e);
+        loadErrorMsg = 'Unable to connect to guest list. Tap to retry.';
+        searchInput.placeholder = 'Search your full name...';
+      } finally {
+        isLoadingGuests = false;
+        if (searchInput.value.trim().length > 0) {
+          filterAndShowSuggestions();
+        }
+      }
+    }
+
+    function filterAndShowSuggestions() {
+      const q = searchInput.value.trim().toLowerCase();
+      suggestionsBox.innerHTML = '';
+
+      if (q.length === 0) {
+        suggestionsBox.style.display = 'none';
+        return;
+      }
+
+      if (isLoadingGuests) {
+        suggestionsBox.innerHTML = '<div class="suggestion-item" style="color:#6C7582; justify-content:center;">Loading guest list, please wait...</div>';
+        suggestionsBox.style.display = 'block';
+        return;
+      }
+
+      if (loadErrorMsg) {
+        const retryDiv = document.createElement('div');
+        retryDiv.className = 'suggestion-item';
+        retryDiv.style.color = '#8E2833';
+        retryDiv.style.justifyContent = 'center';
+        retryDiv.textContent = loadErrorMsg;
+        retryDiv.onclick = () => loadGuests();
+        suggestionsBox.appendChild(retryDiv);
+        suggestionsBox.style.display = 'block';
+        return;
+      }
+
+      const matches = allGuests.filter(g => {
+        const name = (g.fullName || '').toString().toLowerCase();
+        const hh = (g.household || '').toString().toLowerCase();
+        return name.includes(q) || hh.includes(q);
+      });
+
+      if (matches.length === 0) {
+        suggestionsBox.innerHTML = '<div class="suggestion-item" style="color:#888; justify-content:center;">No matching name found. Please check spelling.</div>';
+        suggestionsBox.style.display = 'block';
+        return;
+      }
+
+      matches.forEach(guest => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `<span><strong>${guest.fullName}</strong></span><span class="hh-tag">${guest.household}</span>`;
+        div.onclick = () => selectGuest(guest);
+        suggestionsBox.appendChild(div);
+      });
+      suggestionsBox.style.display = 'block';
+    }
+
+    searchInput.addEventListener('input', filterAndShowSuggestions);
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim().length > 0) filterAndShowSuggestions();
+    });
+
+    function selectGuest(guest) {
+      suggestionsBox.style.display = 'none';
+      searchInput.value = guest.fullName;
+      currentHousehold = guest.household;
+
+      selectedHouseholdMembers = allGuests
+        .filter(g => (g.household || '').toString().toLowerCase() === (guest.household || '').toString().toLowerCase())
+        .map(g => ({ ...g, status: g.status === 'Declined' ? 'Declined' : 'Attending' }));
+
+      const totalSeats = selectedHouseholdMembers.reduce((sum, m) => sum + (Number(m.seats) || 1), 0);
+      document.getElementById('hhName').textContent = currentHousehold;
+      document.getElementById('hhTotalSeats').textContent = `${totalSeats} Seat${totalSeats > 1 ? 's' : ''} Reserved`;
+
+      const existingEmail = selectedHouseholdMembers.find(m => m.email)?.email || '';
+      document.getElementById('guestEmail').value = existingEmail;
+
+      renderMembers();
+      document.getElementById('householdPanel').style.display = 'block';
+      document.getElementById('statusMsg').style.display = 'none';
+    }
+
+    function renderMembers() {
+      const container = document.getElementById('membersContainer');
+      container.innerHTML = '';
+      selectedHouseholdMembers.forEach((m, index) => {
+        const row = document.createElement('div');
+        row.className = 'member-card';
+        row.innerHTML = `
+          <div class="m-details">
+            <strong>${m.fullName}</strong>
+            <small>${m.seats} reserved seat${m.seats > 1 ? 's' : ''}</small>
+          </div>
+          <div class="choice-pills">
+            <button type="button" class="pill-choice ${m.status === 'Attending' ? 'yes-active' : ''}" onclick="setStatus(${index}, 'Attending')">Joyfully Accepts</button>
+            <button type="button" class="pill-choice ${m.status === 'Declined' ? 'no-active' : ''}" onclick="setStatus(${index}, 'Declined')">Regretfully Declines</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function setStatus(index, status) {
+      selectedHouseholdMembers[index].status = status;
+      renderMembers();
+    }
+
+    function handleNextClick() {
+      const email = document.getElementById('guestEmail').value.trim();
+      const statusMsg = document.getElementById('statusMsg');
+      statusMsg.style.display = 'none';
+
+      if (!email) {
+        document.getElementById('noEmailModal').style.display = 'flex';
+        return;
+      }
+
+      if (!email.includes('@') || !email.includes('.')) {
+        statusMsg.className = 'feedback-banner feedback-err';
+        statusMsg.textContent = 'Please enter a valid email address (e.g., name@gmail.com) or clear the field if you have none.';
+        statusMsg.style.display = 'block';
+        return;
+      }
+
+      submitRSVP(email);
+    }
+
+    function focusEmailInput() {
+      document.getElementById('noEmailModal').style.display = 'none';
+      document.getElementById('usherNoticeModal').style.display = 'none';
+      document.getElementById('guestEmail').focus();
+    }
+
+    function openUsherNoticeModal() {
+      document.getElementById('noEmailModal').style.display = 'none';
+      document.getElementById('usherNoticeModal').style.display = 'flex';
+    }
+
+    function proceedWithoutEmail() {
+      document.getElementById('usherNoticeModal').style.display = 'none';
+      submitRSVP('');
+    }
+
+    function openQrModal() {
+      if (latestAttendingMembers.length > 0) {
+        document.getElementById('qrSuccessModal').style.display = 'flex';
+      }
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrSuccessModal').style.display = 'none';
+    }
+
+    function getQrImageUrl(guestId) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=1E3250&bgcolor=FFFFFF&margin=8&data=${encodeURIComponent(guestId)}`;
+    }
+
+    // Self-contained Pink & Navy Confetti (~2.2 seconds then clears completely)
+    function triggerPinkConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#E4B7BC', '#F59BB0', '#F8C8D4', '#1E3250'];
+      const particles = [];
+      for (let i = 0; i < 85; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.4,
+          w: 7 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          vx: -2 + Math.random() * 4,
+          vy: 3.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vRot: -6 + Math.random() * 12,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      const start = performance.now();
+      const duration = 2200;
+
+      function animate(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (elapsed >= duration) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+
+        const alpha = elapsed > duration - 500 ? (duration - elapsed) / 500 : 1;
+        ctx.globalAlpha = Math.max(0, alpha);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function showQrPopUp(attendingMembers) {
+      latestAttendingMembers = attendingMembers || [];
+      const container = document.getElementById('qrCardsContainer');
+      container.innerHTML = '';
+
+      if (latestAttendingMembers.length === 0) {
+        closeQrModal();
+        return;
+      }
+
+      document.getElementById('inAppNotice').style.display = isRestrictedBrowser() ? 'block' : 'none';
+
+      latestAttendingMembers.forEach((m, idx) => {
+        const gid = m.guestId || `G-ROW-${m.row}`;
+        const qrUrl = getQrImageUrl(gid);
+
+        const card = document.createElement('div');
+        card.className = 'qr-pass-card';
+        card.innerHTML = `
+          <img src="${qrUrl}" crossorigin="anonymous" alt="QR Pass for ${m.fullName}" class="qr-pass-img" />
+          <div class="qr-pass-name">${m.fullName}</div>
+          <div class="qr-pass-meta">${m.seats} Reserved Seat${m.seats > 1 ? 's' : ''} • ${currentHousehold}</div>
+          <div class="qr-pass-id">ID: ${gid}</div>
+          <button type="button" class="btn-download-qr" id="dlBtn-${idx}" onclick="handleDownloadClick('${encodeURIComponent(m.fullName)}', '${encodeURIComponent(gid)}', ${m.seats}, '${encodeURIComponent(currentHousehold)}', 'dlBtn-${idx}')">
+            ⬇ Download QR Pass
+          </button>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('qrSuccessModal').style.display = 'flex';
+    }
+
+    async function buildBrandedPassDataUrl(fullName, guestId, seats, household) {
+      await document.fonts.ready;
+
+      const canvas = document.createElement('canvas');
+      const W = 720;
+      const H = 1040;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FDF7F8';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#E4B7BC';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
+
+      const headerH = 225;
+      ctx.fillStyle = '#1E3250';
+      ctx.fillRect(0, 0, W, headerH);
+
+      ctx.fillStyle = '#E4B7BC';
+      ctx.fillRect(0, headerH, W, 6);
+
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = '#F3E7D7';
+      ctx.font = '500 15px Montserrat, sans-serif';
+      ctx.fillText('TOGETHER WITH THEIR FAMILIES', W / 2, 62);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 42px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('Karl Dominic & April Jerlyn', W / 2, 125);
+
+      ctx.fillStyle = '#E4B7BC';
+      ctx.font = '500 18px Montserrat, sans-serif';
+      ctx.fillText('Monday, January 11, 2027  •  General Santos City', W / 2, 172);
+
+      const cardX = 56;
+      const cardY = 265;
+      const cardW = W - 112;
+      const cardH = 660;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#E4B7BC';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#7B98BD';
+      ctx.font = '700 15px Montserrat, sans-serif';
+      ctx.fillText('OFFICIAL RECEPTION ENTRY PASS', W / 2, cardY + 52);
+
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        qrImg.onload = resolve;
+        qrImg.onerror = reject;
+        qrImg.src = getQrImageUrl(guestId);
+      });
+
+      const qrSize = 290;
+      const qrX = (W - qrSize) / 2;
+      const qrY = cardY + 80;
+
+      ctx.strokeStyle = '#F1DCE0';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20);
+      ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+      ctx.fillStyle = '#1E3250';
+      ctx.font = '700 30px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(fullName, W / 2, qrY + qrSize + 56);
+
+      ctx.fillStyle = '#6C7582';
+      ctx.font = '500 17px Montserrat, sans-serif';
+      ctx.fillText(`${household}  •  ${seats} Reserved Seat${seats > 1 ? 's' : ''}`, W / 2, qrY + qrSize + 92);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '14px monospace';
+      ctx.fillText(`ID: ${guestId}`, W / 2, qrY + qrSize + 125);
+
+      ctx.strokeStyle = '#F1DCE0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 44, qrY + qrSize + 152);
+      ctx.lineTo(cardX + cardW - 44, qrY + qrSize + 152);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1E3250';
+      ctx.font = '700 15px Montserrat, sans-serif';
+      ctx.fillText('RECEPTION  •  5:00 PM', W / 2, qrY + qrSize + 188);
+
+      ctx.fillStyle = '#555555';
+      ctx.font = '400 15px Montserrat, sans-serif';
+      ctx.fillText('Grand Palmera Hotel, San Vicente, Baluan, GenSan', W / 2, qrY + qrSize + 216);
+
+      ctx.fillStyle = '#7B98BD';
+      ctx.font = '500 13.5px Montserrat, sans-serif';
+      ctx.fillText('Present this QR pass to our ushers for your table assignment', W / 2, qrY + qrSize + 246);
+
+      ctx.fillStyle = '#1E3250';
+      ctx.font = '700 17px Montserrat, sans-serif';
+      ctx.fillText('#KarlFoundHisForeverInApril', W / 2, 982);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function triggerPngFileDownload(dataUrl, fullName) {
+      const link = document.createElement('a');
+      const safeName = fullName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      link.download = `KarlAndApril_QRPass_${safeName}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function handleDownloadClick(encodedName, encodedId, seats, encodedHh, btnId) {
+      const fullName = decodeURIComponent(encodedName);
+      const guestId = decodeURIComponent(encodedId);
+      const household = decodeURIComponent(encodedHh);
+      const btn = btnId ? document.getElementById(btnId) : null;
+
+      const autoDlUrl = `${PUBLIC_RSVP_URL}?autodl=1&name=${encodedName}&id=${encodedId}&seats=${seats}&hh=${encodedHh}`;
+
+      if (isRestrictedBrowser()) {
+        if (isAndroid()) {
+          const intentUrl = `intent://chrwnruiz.github.io/aandkwedding/rsvp.html?autodl=1&name=${encodedName}&id=${encodedId}&seats=${seats}&hh=${encodedHh}#Intent;scheme=https;end`;
+          window.location.href = intentUrl;
+          return;
+        } else {
+          if (btn) { btn.disabled = true; btn.textContent = 'Generating Pass...'; }
+          try {
+            const dataUrl = await buildBrandedPassDataUrl(fullName, guestId, seats, household);
+            document.getElementById('saveImgPreview').src = dataUrl;
+            document.getElementById('saveImgModal').style.display = 'flex';
+          } catch (e) {
+            window.open(autoDlUrl, '_blank');
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '⬇ Download QR Pass'; }
+          }
+          return;
+        }
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Downloading...'; }
+      try {
+        const dataUrl = await buildBrandedPassDataUrl(fullName, guestId, seats, household);
+        triggerPngFileDownload(dataUrl, fullName);
+      } catch (err) {
+        console.error('QR Pass download error:', err);
+        alert('Could not auto-download. Please take a screenshot of your QR pass.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⬇ Download QR Pass'; }
+      }
+    }
+
+    async function checkAutoDownloadOnLoad() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('autodl') === '1') {
+        const fullName = params.get('name') || 'Guest';
+        const guestId = params.get('id') || '';
+        const seats = Number(params.get('seats')) || 1;
+        const household = params.get('hh') || '';
+
+        if (guestId) {
+          currentHousehold = household;
+          showQrPopUp([{
+            guestId: guestId,
+            fullName: fullName,
+            seats: seats
+          }]);
+          triggerPinkConfetti();
+
+          try {
+            const dataUrl = await buildBrandedPassDataUrl(fullName, guestId, seats, household);
+            triggerPngFileDownload(dataUrl, fullName);
+          } catch (e) {
+            console.error('Auto-download fallback:', e);
+          }
+
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    }
+
+    async function submitRSVP(email) {
+      const statusMsg = document.getElementById('statusMsg');
+      const btn = document.getElementById('submitBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Saving Response...';
+
+      try {
+        const result = await callApi({
+          action: 'submitRSVP',
+          household: currentHousehold,
+          email: email,
+          updates: selectedHouseholdMembers.map(m => ({
+            row: m.row,
+            fullName: m.fullName,
+            seats: m.seats,
+            status: m.status
+          }))
+        });
+
+        if (result.success) {
+          await loadGuests();
+
+          const attendingMembers = selectedHouseholdMembers
+            .filter(m => m.status === 'Attending')
+            .map(m => {
+              const latest = allGuests.find(g => g.row === m.row);
+              return latest ? latest : m;
+            });
+
+          statusMsg.className = 'feedback-banner feedback-ok';
+          if (attendingMembers.length > 0) {
+            statusMsg.innerHTML = (email
+              ? `Thank you! Your RSVP is confirmed and a copy of your e-invitation &amp; QR pass was sent to <strong>${email}</strong>.`
+              : `Thank you! Your RSVP for <strong>${currentHousehold}</strong> is confirmed.`)
+              + `<br><button type="button" class="btn-reopen-qr" onclick="openQrModal()">View QR Code Pass</button>`;
+            showQrPopUp(attendingMembers);
+            triggerPinkConfetti();
+          } else {
+            statusMsg.innerHTML = `Thank you for letting us know! Your response for <strong>${currentHousehold}</strong> has been recorded.`;
+            closeQrModal();
+          }
+          statusMsg.style.display = 'block';
+        } else {
+          throw new Error(result.error || 'Failed to save');
+        }
+      } catch (e) {
+        statusMsg.className = 'feedback-banner feedback-err';
+        statusMsg.textContent = 'Unable to submit right now. Please try again.';
+        statusMsg.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Response';
+      }
+    }
+
+    loadGuests();
+    checkAutoDownloadOnLoad();
+  </script>
+</body>
+</html>
