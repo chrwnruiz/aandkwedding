@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Reception Check-In | Karl & April</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --navy: #1E3250;
+      --navy-deep: #132136;
+      --blush: #E4B7BC;
+      --blush-soft: #FCEFF1;
+      --dusty: #7B98BD;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --text: #141E2E;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(228, 183, 188, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(123, 152, 189, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(243, 231, 215, 0.65) 0%, transparent 55%),
+        #F6F7FB;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iOS 27 Liquid Blur Glass Top Bar */
+    .glass-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-bottom: 1px solid rgba(30, 50, 80, 0.08);
+      box-shadow: 0 4px 24px rgba(30, 50, 80, 0.04);
+    }
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .btn-glass-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(30, 50, 80, 0.12);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(30, 50, 80, 0.06);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn-glass-circle:active { transform: scale(0.93); }
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--navy); letter-spacing: -0.2px; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(30, 50, 80, 0.1);
+      font-size: 11px; font-weight: 600; color: var(--navy);
+    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }
+    .pulse-dot.syncing { background: #F59E0B; animation: blink 1s infinite; }
+    .pulse-dot.err { background: #DC2626; }
+    @keyframes blink { 50% { opacity: 0.35; } }
+
+    /* Main Container */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 18px 104px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HOME VIEW — STRICTLY 2 CHOICES ONLY */
+    .home-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+    .choice-card {
+      position: relative;
+      width: 100%;
+      padding: 30px 24px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow:
+        0 14px 34px rgba(30, 50, 80, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+    }
+    .choice-card:active { transform: scale(0.97); }
+    .choice-card.primary-navy {
+      background: linear-gradient(135deg, rgba(30, 50, 80, 0.92) 0%, rgba(23, 39, 64, 0.95) 100%);
+      border-color: rgba(228, 183, 188, 0.45);
+      color: #FFFFFF;
+    }
+    .choice-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .primary-navy .choice-icon {
+      background: rgba(228, 183, 188, 0.2);
+      border: 1px solid rgba(228, 183, 188, 0.4);
+      color: var(--blush);
+    }
+    .secondary-glass .choice-icon {
+      background: var(--blush-soft);
+      border: 1px solid rgba(228, 183, 188, 0.65);
+      color: var(--navy);
+    }
+    .choice-text h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .choice-text p {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.78;
+      line-height: 1.4;
+    }
+
+    /* SCANNER VIEW */
+    .sub-view { display: none; flex-direction: column; gap: 14px; }
+    .glass-panel {
+      background: var(--glass-strong);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(30, 50, 80, 0.07);
+    }
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0F172A;
+      min-height: 270px;
+    }
+    #qrReader { width: 100%; border: none !important; }
+    #qrReader video { border-radius: 18px; object-fit: cover; }
+    .manual-id-row {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+    .glass-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(30, 50, 80, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    .glass-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(123, 152, 189, 0.2);
+    }
+    .btn-pill-navy {
+      padding: 0 18px;
+      border-radius: 16px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* SEARCH NAME VIEW */
+    .search-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 6px;
+    }
+    .guest-item {
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(30, 50, 80, 0.04);
+      transition: transform 0.14s ease;
+    }
+    .guest-item:active { transform: scale(0.98); }
+    .g-name { font-size: 14.5px; font-weight: 700; color: var(--navy); margin: 0 0 3px; }
+    .g-meta { font-size: 11.5px; color: var(--muted); }
+    .table-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .table-chip.empty {
+      background: #F1F5F9;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* iOS 27 Floating Bottom Glass Dock */
+    .glass-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 32px rgba(30, 50, 80, 0.14);
+    }
+    .dock-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dock-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(30, 50, 80, 0.25);
+    }
+
+    /* Result Modal Sheet */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(19, 33, 54, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .result-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1.5px solid var(--blush);
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.35);
+      animation: sheetPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetPop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .table-hero {
+      background: linear-gradient(135deg, #1E3250 0%, #2A456D 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(228, 183, 188, 0.45);
+    }
+    .table-hero span {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--blush);
+      font-weight: 700;
+    }
+    .table-hero h1 {
+      margin: 6px 0 0;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .res-name { font-size: 20px; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
+    .res-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    .status-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .st-Attending { background: #DCFCE7; color: #166534; }
+    .st-Pending { background: #FEF3C7; color: #92400E; }
+    .st-Declined { background: #FEE2E2; color: #991B1B; }
+    .hh-members-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--blush-soft);
+      text-align: left;
+    }
+    .hh-members-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--navy); margin: 0 0 8px;
+    }
+    .hh-member-line {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid rgba(228, 183, 188, 0.4);
+    }
+    .hh-member-line:last-child { border-bottom: none; }
+    .btn-done-full {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iOS 27 Frosted Glass Top Navigation Bar -->
+  <header class="glass-topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <button type="button" class="btn-glass-circle" id="backBtn" style="display:none;" onclick="switchView('home')" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div>
+          <h1 class="brand-title" id="navTitle">Reception Check-In</h1>
+          <span class="brand-sub">Karl &amp; April • Grand Palmera Hotel</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="sync-pill">
+          <i class="pulse-dot syncing" id="syncDot"></i>
+          <span id="syncText">Syncing</span>
+        </div>
+        <button type="button" class="btn-glass-circle" onclick="loadGuests()" title="Sync latest table list">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- HOME SCREEN: STRICTLY 2 CHOICES ONLY -->
+    <section class="home-view" id="homeView">
+      <button type="button" class="choice-card primary-navy" onclick="switchView('scan')">
+        <div class="choice-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><path d="M14 14h3v3h-3z"/>
+          </svg>
+        </div>
+        <div class="choice-text">
+          <h2>Scan QR Code</h2>
+          <p>Scan guest's email or downloaded pass</p>
+        </div>
+      </button>
+
+      <button type="button" class="choice-card secondary-glass" onclick="switchView('search')">
+        <div class="choice-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <div class="choice-text">
+          <h2>Search Name</h2>
+          <p>Look up by full name or surname</p>
+        </div>
+      </button>
+    </section>
+
+    <!-- VIEW 1: SCAN QR CODE -->
+    <section class="sub-view" id="scanView">
+      <div class="glass-panel">
+        <div class="scanner-frame">
+          <div id="qrReader"></div>
+        </div>
+        <p id="scanHint" style="font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0;">
+          Point camera at the guest's Reception QR Pass
+        </p>
+        <div class="manual-id-row">
+          <input type="text" id="manualIdInput" class="glass-input" placeholder="Or enter Guest ID (e.g. G-173...)" />
+          <button type="button" class="btn-pill-navy" onclick="lookupByGuestId(document.getElementById('manualIdInput').value)">Find</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SEARCH NAME -->
+    <section class="sub-view" id="searchView">
+      <input type="text" id="nameSearchInput" class="glass-input" placeholder="Type guest name or surname..." oninput="renderSearchResults()" autocomplete="off" />
+      <div class="search-list" id="searchResultsList"></div>
+    </section>
+
+  </main>
+
+  <!-- iOS 27 Floating Glass Navigation Dock -->
+  <nav class="glass-dock">
+    <button type="button" class="dock-btn active" id="dockHome" onclick="switchView('home')">Home</button>
+    <button type="button" class="dock-btn" id="dockScan" onclick="switchView('scan')">Scan QR</button>
+    <button type="button" class="dock-btn" id="dockSearch" onclick="switchView('search')">Search</button>
+  </nav>
+
+  <!-- GUEST TABLE ASSIGNMENT POP-UP -->
+  <div class="modal-overlay" id="resultModal" onclick="if(event.target===this) closeResultModal()">
+    <div class="result-sheet">
+      <div class="table-hero">
+        <span>Assigned Reception Table</span>
+        <h1 id="resTable">TABLE 1</h1>
+      </div>
+      <h2 class="res-name" id="resName">Guest Name</h2>
+      <p class="res-sub" id="resMeta">Household • 1 Seat</p>
+      <span class="status-pill st-Attending" id="resStatus">Attending</span>
+
+      <div class="hh-members-box" id="resHhBox">
+        <div class="hh-members-title">Household / Companion Seats</div>
+        <div id="resHhList"></div>
+      </div>
+
+      <button type="button" class="btn-done-full" onclick="closeResultModal()">Done / Next Guest</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzVeHScxGbyFnrPLpdDy6A-s_Wu0JmO8uQx8tZq3JMExwEbxZpAgghTxkRfAOUIQI5C3Q/exec';
+    let allGuests = [];
+    let html5QrScanner = null;
+    let isScannerRunning = false;
+    let currentView = 'home';
+
+    async function loadGuests() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      dot.className = 'pulse-dot syncing';
+      txt.textContent = 'Syncing';
+
+      try {
+        const url = `${SCRIPT_URL}?payload=${encodeURIComponent(JSON.stringify({ action: 'getGuests' }))}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+          allGuests = data.guests || [];
+          dot.className = 'pulse-dot';
+          txt.textContent = `${allGuests.length} Live`;
+          if (currentView === 'search') renderSearchResults();
+        } else {
+          throw new Error(data.error || 'Sync failed');
+        }
+      } catch (err) {
+        dot.className = 'pulse-dot err';
+        txt.textContent = 'Offline';
+      }
+    }
+
+    async function switchView(view) {
+      currentView = view;
+      document.getElementById('homeView').style.display = view === 'home' ? 'flex' : 'none';
+      document.getElementById('scanView').style.display = view === 'scan' ? 'flex' : 'none';
+      document.getElementById('searchView').style.display = view === 'search' ? 'flex' : 'none';
+      document.getElementById('backBtn').style.display = view === 'home' ? 'none' : 'inline-flex';
+
+      document.getElementById('dockHome').classList.toggle('active', view === 'home');
+      document.getElementById('dockScan').classList.toggle('active', view === 'scan');
+      document.getElementById('dockSearch').classList.toggle('active', view === 'search');
+
+      if (view === 'home') {
+        document.getElementById('navTitle').textContent = 'Reception Check-In';
+        await stopScanner();
+      } else if (view === 'scan') {
+        document.getElementById('navTitle').textContent = 'Scan QR Pass';
+        await startScanner();
+      } else if (view === 'search') {
+        document.getElementById('navTitle').textContent = 'Search Guest Name';
+        await stopScanner();
+        renderSearchResults();
+        setTimeout(() => document.getElementById('nameSearchInput').focus(), 100);
+      }
+    }
+
+    async function startScanner() {
+      if (isScannerRunning) return;
+      const hint = document.getElementById('scanHint');
+      try {
+        if (!html5QrScanner) {
+          html5QrScanner = new Html5Qrcode('qrReader');
+        }
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            lookupByGuestId(decodedText);
+          }
+        );
+        isScannerRunning = true;
+        hint.textContent = 'Point camera at the guest\'s Reception QR Pass';
+      } catch (err) {
+        hint.textContent = 'Camera permission needed or unavailable. You can type the Guest ID below.';
+      }
+    }
+
+    async function stopScanner() {
+      if (html5QrScanner && isScannerRunning) {
+        try {
+          await html5QrScanner.stop();
+        } catch (e) {}
+        isScannerRunning = false;
+      }
+    }
+
+    function lookupByGuestId(rawId) {
+      const cleanId = (rawId || '').trim().toLowerCase();
+      if (!cleanId) return;
+
+      const match = allGuests.find(g => (g.guestId || '').trim().toLowerCase() === cleanId);
+      if (match) {
+        if (navigator.vibrate) navigator.vibrate(80);
+        showGuestResult(match);
+      } else {
+        alert(`No guest found for QR ID: "${rawId}". Tap Sync or try Search Name.`);
+      }
+    }
+
+    function renderSearchResults() {
+      const q = document.getElementById('nameSearchInput').value.trim().toLowerCase();
+      const list = document.getElementById('searchResultsList');
+      list.innerHTML = '';
+
+      const filtered = q
+        ? allGuests.filter(g => g.fullName.toLowerCase().includes(q) || g.household.toLowerCase().includes(q))
+        : allGuests.slice(0, 25);
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding:24px; color:var(--muted); font-size:13px;">No matching guest found.</div>';
+        return;
+      }
+
+      filtered.forEach(g => {
+        const item = document.createElement('div');
+        item.className = 'guest-item';
+        const tableLabel = g.tableNumber ? `Table ${g.tableNumber}` : 'No Table';
+        item.innerHTML = `
+          <div>
+            <div class="g-name">${g.fullName}</div>
+            <div class="g-meta">${g.household} • ${g.seats} seat${g.seats > 1 ? 's' : ''} • ${g.status}</div>
+          </div>
+          <span class="table-chip ${g.tableNumber ? '' : 'empty'}">${tableLabel}</span>
+        `;
+        item.onclick = () => showGuestResult(g);
+        list.appendChild(item);
+      });
+    }
+
+    function showGuestResult(guest) {
+      document.getElementById('resTable').textContent = guest.tableNumber
+        ? `TABLE ${guest.tableNumber}`
+        : 'UNASSIGNED';
+      document.getElementById('resName').textContent = guest.fullName;
+      document.getElementById('resMeta').textContent = `${guest.household} • ${guest.seats} Reserved Seat${guest.seats > 1 ? 's' : ''}`;
+
+      const stEl = document.getElementById('resStatus');
+      stEl.textContent = guest.status;
+      stEl.className = `status-pill st-${guest.status}`;
+
+      const companions = allGuests.filter(g => g.household.toLowerCase() === guest.household.toLowerCase());
+      const hhList = document.getElementById('resHhList');
+      hhList.innerHTML = companions.map(c => `
+        <div class="hh-member-line">
+          <span><strong>${c.fullName}</strong> (${c.seats})</span>
+          <span style="font-weight:700; color:var(--navy);">${c.tableNumber ? 'Table ' + c.tableNumber : '—'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('resultModal').style.display = 'flex';
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').style.display = 'none';
+      document.getElementById('manualIdInput').value = '';
+    }
+
+    loadGuests();
+  </script>
+</body>
+</html>
